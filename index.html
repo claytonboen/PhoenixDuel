@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Phoenix Duel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Phaser CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+
+  <!-- Firebase CDN (compat for simplicity) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #111;
+      color: white;
+      text-align: center;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+    }
+    #game {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Phoenix Duel</h1>
+
+<div id="menu">
+  <input id="name" placeholder="Your name" />
+  <input id="room" placeholder="Room code" />
+  <br/>
+  <button onclick="createRoom()">Create Room</button>
+  <button onclick="joinRoom()">Join Room</button>
+</div>
+
+<div id="status"></div>
+<div id="game"></div>
+
+<script>
+  // 🔥 PASTE YOUR FIREBASE CONFIG HERE
+  const firebaseConfig = {
+    apiKey: "PASTE",
+    authDomain: "PASTE",
+    databaseURL: "https://phoenix-duel-default-rtdb.firebaseio.com",
+    projectId: "phoenix-duel",
+    appId: "PASTE"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let playerId;
+  let roomId;
+
+  firebase.auth().signInAnonymously().then((res) => {
+    playerId = res.user.uid;
+  });
+
+  function createRoom() {
+    const name = document.getElementById("name").value;
+    roomId = Math.random().toString(36).substring(2, 7);
+
+    db.ref("rooms/" + roomId).set({
+      players: {
+        [playerId]: { name, hp: 100 }
+      }
+    });
+
+    document.getElementById("status").innerText = "Room: " + roomId;
+  }
+
+  function joinRoom() {
+    const name = document.getElementById("name").value;
+    roomId = document.getElementById("room").value;
+
+    db.ref("rooms/" + roomId + "/players/" + playerId).set({
+      name,
+      hp: 100
+    });
+
+    document.getElementById("status").innerText = "Joined Room: " + roomId;
+  }
+</script>
+
+</body>
+</html>
