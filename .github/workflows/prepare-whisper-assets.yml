@@ -1,0 +1,40 @@
+name: Prepare Whisper Assets
+
+on:
+  pull_request:
+    paths:
+      - '.github/whisper-assets-trigger.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download whisper.cpp Linux binary
+        run: |
+          set -euxo pipefail
+          mkdir -p assets
+          curl --fail --location --retry 5 --retry-delay 2 \
+            'https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-bin-ubuntu-x64.tar.gz' \
+            --output assets/whisper-bin-ubuntu-x64.tar.gz
+          tar -xzf assets/whisper-bin-ubuntu-x64.tar.gz -C assets
+
+      - name: Download quantized English model
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 5 --retry-delay 2 \
+            'https://github.com/Player0109/Textify/releases/download/models-v1/ggml-small.en-q5_1.bin' \
+            --output assets/ggml-small.en-q5_1.bin
+          (cd assets && sha256sum * > SHA256SUMS.txt)
+          find assets -maxdepth 3 -type f -printf '%p %s bytes\n'
+
+      - name: Upload reusable assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: whisper-assets-linux-x64
+          path: assets/
+          compression-level: 0
+          retention-days: 1
