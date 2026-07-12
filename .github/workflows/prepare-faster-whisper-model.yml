@@ -1,0 +1,38 @@
+name: Prepare Faster Whisper Model
+
+on:
+  pull_request:
+    paths:
+      - '.github/faster-whisper-trigger.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download CTranslate2 base.en model
+        run: |
+          set -euxo pipefail
+          python -m pip install --quiet --upgrade huggingface_hub
+          mkdir -p assets/faster-whisper-base.en
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(
+              repo_id='Systran/faster-whisper-base.en',
+              local_dir='assets/faster-whisper-base.en',
+              local_dir_use_symlinks=False,
+          )
+          PY
+          find assets -type f -print0 | sort -z | xargs -0 sha256sum > assets/SHA256SUMS.txt
+          find assets -type f -printf '%p %s bytes\n'
+
+      - name: Upload CTranslate2 model
+        uses: actions/upload-artifact@v4
+        with:
+          name: faster-whisper-base-en
+          path: assets/
+          compression-level: 0
+          retention-days: 1
