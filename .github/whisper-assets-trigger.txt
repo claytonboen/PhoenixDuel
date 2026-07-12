@@ -1,2 +1,3 @@
 Prepare Whisper assets for local court-hearing transcription on 2026-07-12.
 Retry after checksum fix.
+Add fast base/tiny models and Silero VAD.
