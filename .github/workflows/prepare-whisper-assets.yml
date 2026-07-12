@@ -35,7 +35,7 @@ jobs:
             'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en-q5_1.bin?download=true' \
             --output assets/ggml-tiny.en-q5_1.bin
           curl --fail --location --retry 5 --retry-delay 2 \
-            'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-silero-v6.2.0.bin?download=true' \
+            'https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v6.2.0.bin?download=true' \
             --output assets/ggml-silero-v6.2.0.bin
           find assets -type f -print0 | sort -z | xargs -0 sha256sum > assets/SHA256SUMS.txt
           find assets -maxdepth 4 -type f -printf '%p %s bytes\n'
