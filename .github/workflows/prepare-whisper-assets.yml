@@ -22,19 +22,28 @@ jobs:
             --output assets/whisper-bin-ubuntu-x64.tar.gz
           tar -xzf assets/whisper-bin-ubuntu-x64.tar.gz -C assets
 
-      - name: Download quantized English model
+      - name: Download quantized English models and VAD
         run: |
           set -euxo pipefail
           curl --fail --location --retry 5 --retry-delay 2 \
             'https://github.com/Player0109/Textify/releases/download/models-v1/ggml-small.en-q5_1.bin' \
             --output assets/ggml-small.en-q5_1.bin
+          curl --fail --location --retry 5 --retry-delay 2 \
+            'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en-q5_1.bin?download=true' \
+            --output assets/ggml-base.en-q5_1.bin
+          curl --fail --location --retry 5 --retry-delay 2 \
+            'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en-q5_1.bin?download=true' \
+            --output assets/ggml-tiny.en-q5_1.bin
+          curl --fail --location --retry 5 --retry-delay 2 \
+            'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-silero-v6.2.0.bin?download=true' \
+            --output assets/ggml-silero-v6.2.0.bin
           find assets -type f -print0 | sort -z | xargs -0 sha256sum > assets/SHA256SUMS.txt
           find assets -maxdepth 4 -type f -printf '%p %s bytes\n'
 
       - name: Upload reusable assets
         uses: actions/upload-artifact@v4
         with:
-          name: whisper-assets-linux-x64
+          name: whisper-assets-linux-x64-all-models
           path: assets/
           compression-level: 0
           retention-days: 1
